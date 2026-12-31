@@ -92,7 +92,8 @@
     mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 94%, transparent 100%);
   }
   .danmaku-layer.full {
-    height: calc(100% - var(--safe-top) - var(--safe-bottom) - 134px);
+    top: 0;
+    height: 100%;
   }
   .danmaku-layer.hidden {
     opacity: 0;
@@ -124,15 +125,28 @@
   }
   .dm-item.hero,
   .dm-item.mine {
-    font-size: 14.5px;
-    font-weight: 500;
+    font-size: 16px;
+    font-weight: 600;
     color: #fff9e8;
-    padding: 3px 13px;
+    padding: 4px 15px;
     border-radius: 999px;
-    background: linear-gradient(90deg, rgba(255, 198, 108, 0.28), rgba(255, 146, 174, 0.24));
-    border: 1px solid rgba(255, 224, 152, 0.62);
-    box-shadow: 0 0 16px rgba(255, 206, 122, 0.28);
-    z-index: 3;
+    background: linear-gradient(90deg, rgba(52, 26, 13, 0.9), rgba(48, 12, 36, 0.88));
+    border: 2px solid rgba(255, 226, 156, 0.98);
+    box-shadow: 0 0 24px rgba(255, 193, 99, 0.62), 0 0 44px rgba(255, 131, 155, 0.28);
+    text-shadow: 0 1px 8px rgba(4, 6, 18, 0.95), 0 0 18px rgba(255, 206, 122, 0.5);
+    z-index: 5;
+  }
+  .danmaku-layer.full .dm-item.mid {
+    color: rgba(255, 247, 232, 0.72);
+  }
+  .danmaku-layer.full .dm-item.far {
+    color: rgba(255, 240, 212, 0.34);
+  }
+  .dm-item.hero::before {
+    content: '✦';
+    margin-right: 6px;
+    color: #ffe49a;
+    text-shadow: 0 0 10px rgba(255, 196, 100, 0.95);
   }
   .dm-city {
     color: #ffd98a;

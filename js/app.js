@@ -176,18 +176,40 @@
   const CITY_BLESSINGS = [
     // 华北（京、津、冀、晋、蒙）
     ['广州', '小琳', '祝小琳天天开心，2027 奔赴山海万事胜意', true],
-     ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-      ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-       ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-        ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-         ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-          ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-           ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-            ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-             ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-              ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-               ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
-                ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小琼', '小琼越来越美，2027 前程似锦安逸明朗', true],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+              
+    ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
+    ['昆明', '小候', '愿小候在春城日日有暖阳，步步生花'],
+    ['昆明', '小候', '祝小候如滇池春水，清澈自在从容向前'],
+    ['昆明', '小候', '愿小候被昆明温柔以待，岁岁平安喜乐'],
+    ['昆明', '小候', '祝小候春城无处不飞花，好运常伴左右'],
+    ['昆明', '小候', '愿小候眼里有光，心中有暖，前程似锦'],
+    ['昆明', '小候', '祝小候如蓝花楹盛放，浪漫且自在生长'],
+    ['昆明', '小候', '愿小候所求皆如愿，所行化坦途'],
+    ['昆明', '小候', '祝小候看遍春城繁花，依旧热爱如初'],
+    ['昆明', '小候', '愿小候与海鸥同自由，与春风共温柔'],
+    ['昆明', '小候', '祝小候万事顺遂，平安喜乐，得偿所愿'],
+    ['昆明', '小候', '愿小候的生活像昆明的天，永远晴朗'],
+    ['昆明', '小候', '祝小候新的一年，繁花似锦，未来可期'],
+    ['昆明', '小候', '愿小候不惧风雨，向阳而生，光芒万丈'],
+    ['昆明', '小候', '祝小候遍历山河，仍觉人间值得，万事可爱'],
+    ['昆明', '小候', '愿小候在四季花城里，收获满满的幸福'],
+    ['昆明', '小候', '祝小候平安顺遂无虞，所愿皆成皆甜'],
+    ['昆明', '小候', '愿小候青春热烈，奔赴山海，不负热爱'],
+    ['昆明', '小候', '祝小候常有春风拂面，常有好事发生'],
+    ['昆明', '小候', '愿小候2027一路生花，前程万里晴朗'],
     ['天津', '小周', '祝小周热气腾腾过新年，海河晚风常伴'],
     ['石家庄', '小安', '祝小安踏实稳进，家人康健顺遂无忧'],
     ['保定', '小宇', '祝小宇所有努力都有回响，满载好运'],
@@ -247,7 +269,6 @@
     // 西南（渝、川、贵、云、藏）
     ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
     ['重庆', '小渝', '祝小渝烟火寻常，往后岁岁皆欢愉'],
-    ['昆明', '小琼', '小琼越来越美，2027 前程似锦安逸明朗', true],
     ['乐山', '小桃', '祝小桃吃好睡好，所有烦恼全消'],
     ['贵阳', '小筑', '祝小筑清风微凉，自在如风日子明亮'],
     ['昆明', '小候', '祝小候四季如春，鲜花盛开心情晴朗'],
@@ -1462,6 +1483,9 @@
   let laneReadyAt = []; // 每条轨道允许发射下一条的时间戳（ms）
   let activeDmCount = 0;
 
+  // 弹幕滚动速度倍率（数值越大越快；原速度 × 此值）
+  const DANMAKU_SPEED_SCALE = 3.0;
+
   // 无需触发 DOM 回流的快速宽度估算
   function estimateTextWidth(text, fontSize) {
     let w = 0;
@@ -1481,7 +1505,7 @@
     shuffleQueue.sort((a, b) => (a[3] ? 1 : 0) - (b[3] ? 1 : 0));
   }
 
-  function setDanmakuMode(mode) {
+  function setDanmakuMode(mode, prefill = false) {
     danmakuMode = mode;
     danmakuEnabled = mode !== 'off';
     danmakuLayer.classList.toggle('hidden', !danmakuEnabled);
@@ -1495,15 +1519,15 @@
       activeDmCount = 0;
       laneReadyAt = [];
     } else if (mode === 'full') {
-      triggerFullScreenWave(8);
+      triggerFullScreenWave(undefined, prefill);
     }
   }
 
-  function emitDanmaku(rawItem, isMine = false) {
+  function emitDanmaku(rawItem, isMine = false, prefill = false) {
     if (!danmakuEnabled) return;
     if (document.body.classList.contains('pure-mode') && !document.body.classList.contains('keep-dm')) return;
 
-    const cap = isMobile ? 28 : 48;
+    const cap = isMobile ? 60 : 90;
     if (!isMine && activeDmCount >= cap) return;
 
     const isObj = Array.isArray(rawItem);
@@ -1513,12 +1537,12 @@
 
     // 决定景深层级
     const tier = isHero ? 'hero' : (Math.random() < 0.34 ? 'far' : 'mid');
-    const fontSize = tier === 'hero' ? 14.5 : tier === 'mid' ? 13.5 : 11.5;
+    const fontSize = tier === 'hero' ? 16 : tier === 'mid' ? 13.5 : 11.5;
 
     // 计算可用轨道数（按当前容器高度动态自适应）
-    const layerH = danmakuLayer.clientHeight || Math.round(H * (danmakuMode === 'full' ? 0.72 : 0.3));
-    const laneH = isMobile ? 32 : 34;
-    const laneCount = Math.max(4, Math.min(16, Math.floor(layerH / laneH)));
+    const layerH = danmakuMode === 'full' ? Math.round(H) : (danmakuLayer.clientHeight || Math.round(H * 0.3));
+    const laneH = isMobile ? 30 : 32;
+    const laneCount = Math.max(4, Math.floor(layerH / laneH));
     while (laneReadyAt.length < laneCount) laneReadyAt.push(0);
 
     const now = performance.now();
@@ -1531,12 +1555,18 @@
     const laneIdx = freeLanes.length ? pick(freeLanes) : Math.floor(Math.random() * laneCount);
 
     // 恒定像素速度防追尾
-    const speed = tier === 'hero' ? (isMobile ? 90 : 115) : tier === 'mid' ? (isMobile ? 84 : 108) : (isMobile ? 64 : 80);
+    const baseSpeed = tier === 'hero' ? (isMobile ? 90 : 115) : tier === 'mid' ? (isMobile ? 84 : 108) : (isMobile ? 64 : 80);
+    const speed = baseSpeed * DANMAKU_SPEED_SCALE; // 整体加速：1.8 倍
     const fullText = city ? `${city} · ${msg}` : msg;
     const estW = estimateTextWidth(fullText, fontSize);
     const startX = W + 24;
     const endX = -estW - 36;
     const durSec = (startX - endX) / speed;
+
+    // 满屏背景波次：普通弹幕直接从屏幕中途随机位置出现，开屏即铺满；重点弹幕仍从右侧进入
+    const prefillFraction = (prefill && danmakuMode === 'full' && !isHero)
+      ? 0.06 + (laneIdx / Math.max(1, laneCount - 1)) * 0.66
+      : 0;
 
     // 占用该轨道，直到本条完全移出右侧安全间距后再允许发下一条
     const safeGap = estW + (tier === 'hero' ? 96 : 64);
@@ -1558,6 +1588,7 @@
     el.style.setProperty('--dm-start', `${startX}px`);
     el.style.setProperty('--dm-end', `${endX}px`);
     el.style.animationDuration = `${durSec.toFixed(2)}s`;
+    if (prefillFraction > 0) el.style.animationDelay = `-${(durSec * prefillFraction).toFixed(2)}s`;
 
     activeDmCount++;
     el.addEventListener('animationend', () => {
@@ -1574,9 +1605,18 @@
   }
 
   // 满屏开闸瞬间：错峰铺开 8~10 条，第一眼就饱满
-  function triggerFullScreenWave(count = 8) {
+  function triggerFullScreenWave(count = isMobile ? 28 : 46, prefill = false) {
+    // 开场预铺：每条轨道放一条横向错开的背景祝福，立刻铺满整屏；
+    // 之后的常规波次仍从右侧开始，避免同轨叠字。
+    if (prefill) {
+      const laneH = isMobile ? 30 : 32;
+      const laneCount = Math.max(4, Math.floor(H / laneH));
+      for (let i = 0; i < laneCount; i++) emitDanmaku(nextCityBlessing(), false, true);
+      return;
+    }
+    const stagger = isMobile ? 80 : 55;
     for (let i = 0; i < count; i++) {
-      setTimeout(() => emitDanmaku(nextCityBlessing(), false), i * 160);
+      setTimeout(() => emitDanmaku(nextCityBlessing(), false), i * stagger);
     }
   }
 
@@ -1720,7 +1760,7 @@
         const elapsed = (performance.now() - lifecycle.climaxStartMs) / 1000;
         if (elapsed > 10 && danmakuEnabled) {
           climaxBurstDone = true;
-          setDanmakuMode('full'); // 零点后 10 秒自动展开满屏盛典
+          if (danmakuMode !== 'full') setDanmakuMode('full');
         }
       }
       if (lifecycle.phase === PHASE.AFTERMATH && danmakuMode === 'gentle') {
@@ -1728,7 +1768,7 @@
       }
 
       danmakuTimer += dt;
-      const interval = danmakuMode === 'full' ? 0.62 : 3.0;
+      const interval = danmakuMode === 'full' ? 0.10 : 3.0;
       if (danmakuTimer >= interval) {
         danmakuTimer = 0;
         emitDanmaku(nextCityBlessing(), false);
@@ -2715,7 +2755,7 @@
     flashAlpha = 0;
     trailCtx.clearRect(0, 0, W, horizonY);
     climaxBurstDone = false;
-    setDanmakuMode('gentle');
+    setDanmakuMode('full');
     lifecycle.jumpToDiff(5.0);
     showToast('已进入最后 5 秒跨年高光时刻');
   }
@@ -2947,6 +2987,7 @@
     spawnMeteor();
   }, 420);
   setTimeout(() => emitDanmaku(nextCityBlessing(), false), 900);
+  setDanmakuMode('full', true);
 
   audio.updateUI();
   if (rafId) cancelAnimationFrame(rafId);
