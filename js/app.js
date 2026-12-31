@@ -1484,7 +1484,7 @@
   let activeDmCount = 0;
 
   // 弹幕滚动速度倍率（数值越大越快；原速度 × 此值）
-  const DANMAKU_SPEED_SCALE = 3.0;
+  const DANMAKU_SPEED_SCALE = 1.8;
 
   // 无需触发 DOM 回流的快速宽度估算
   function estimateTextWidth(text, fontSize) {
