@@ -1384,29 +1384,19 @@
       this.master = null;
       this.muted = false;
       this.unlocked = false;
-      this.musicTimer = 0;
-      this.noteIndex = 0;
-      this.chordIndex = 0;
-      this.padGain = null;
-      this.padOscs = [];
-      this.delayNode = null;
-      this.noiseBuffer = null;
-      this.lastBurstAt = 0;
-      this.lastLaunchAt = 0;
       this.musicGain = null;
       this.musicSource = null;
       this.musicStarted = false;
       this.musicLoading = false;
+      this.bgmBuffer = null;
+      this.bgmDuration = 0;
+      this.songStartCtxTime = 0;
+      this.songStartOffset = 0;
+      this.currentDiff = 10;
+      this.lastSyncAt = 0;
+      // 独立文件按需加载中主旋律爆发的精确起点（前 1.1 秒静默留白的终点），对齐零点 diff=0
+      this.bgmDropOffset = 59.11;
 
-      // 平缓温柔的和弦进行：Fmaj7 -> G6 -> Em7 -> Am7（中低音区，柔和不刺耳）
-      this.chords = [
-        [261.63, 349.23, 440.00, 523.25], // Fmaj7
-        [246.94, 293.66, 392.00, 493.88], // G6
-        [246.94, 329.63, 392.00, 493.88], // Em7
-        [220.00, 261.63, 329.63, 392.00]  // Am7
-      ];
-      this.arpPattern = [0, 1, 2, 3, 2, 1]; // 舒缓往复琶音，不随情绪加速
-      this.padRoots = [174.61, 196.00, 164.81, 110.00];
     }
 
     unlock() {
@@ -1421,8 +1411,16 @@
         if (!AudioCtx) return;
         this.ctx = new AudioCtx();
         this.master = this.ctx.createGain();
-        this.master.gain.value = this.muted ? 0 : 0.62;
-        this.master.connect(this.ctx.destination);
+        this.master.gain.value = this.muted ? 0 : 0.85;
+        // 温和限幅器：让钢琴高潮更饱满，又不会产生削波刺耳感
+        const limiter = this.ctx.createDynamicsCompressor();
+        limiter.threshold.value = -5;
+        limiter.knee.value = 8;
+        limiter.ratio.value = 6;
+        limiter.attack.value = 0.006;
+        limiter.release.value = 0.22;
+        this.master.connect(limiter);
+        limiter.connect(this.ctx.destination);
 
         // Silent 1-sample buffer unlock for iOS Safari / WeChat
         const silent = this.ctx.createBuffer(1, 1, 22050);
@@ -1435,40 +1433,7 @@
           this.ctx.resume().catch(() => {});
         }
 
-        // Soft, spacious echo bus（长延时、低通柔化、独立湿声增益，回声遥远轻柔）
-        this.delayNode = this.ctx.createDelay(1.2);
-        this.delayNode.delayTime.value = 0.54;
-        const fb = this.ctx.createGain();
-        fb.gain.value = 0.38;
-        const dFilter = this.ctx.createBiquadFilter();
-        dFilter.type = 'lowpass';
-        dFilter.frequency.value = 1150;
-        const wetGain = this.ctx.createGain();
-        wetGain.gain.value = 0.42;
-        this.delayNode.connect(dFilter);
-        dFilter.connect(fb);
-        fb.connect(this.delayNode);
-        dFilter.connect(wetGain);
-        wetGain.connect(this.master);
-
-        // Precompute soft low-pass filtered noise buffer asynchronously after first gesture
-        // (fireworks burst ~1s after tap, so deferring avoids blocking the first interactive frame)
-        const buildNoise = () => {
-          if (!this.ctx || this.noiseBuffer) return;
-          try {
-            const sr = this.ctx.sampleRate;
-            const len = Math.floor(sr * 1.2);
-            this.noiseBuffer = this.ctx.createBuffer(1, len, sr);
-            const data = this.noiseBuffer.getChannelData(0);
-            for (let i = 0; i < len; i++) {
-              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.28));
-            }
-          } catch (_) {}
-        };
-        if (window.requestIdleCallback) window.requestIdleCallback(buildNoise, { timeout: 300 });
-        else setTimeout(buildNoise, 60);
-
-        // 背景音乐改为《Sacred Play Secret Place（钢琴版）》独立音频（按需加载），
+        // 背景音乐改为《Sacred Play Secret Place（钢琴版）》独立文件按需加载，
         // 不再合成和弦垫与琶音，避免与真实钢琴旋律叠音；首帧后异步解码不卡点击。
         setTimeout(() => this.startBackgroundMusic(), 60);
 
@@ -1488,7 +1453,7 @@
       }
       this.muted = !this.muted;
       if (this.master && this.ctx) {
-        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.62, this.ctx.currentTime, 0.15);
+        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.85, this.ctx.currentTime, 0.15);
       }
       this.updateUI();
     }
@@ -1510,23 +1475,17 @@
           return res.arrayBuffer();
         })
         .then((data) => {
-          if (!this.ctx || this.musicStarted) return;
+          if (!this.ctx) return;
           this.ctx.decodeAudioData(data, (buf) => {
-            if (!this.ctx || this.musicStarted) return;
+            if (!this.ctx) return;
+            this.bgmBuffer = buf;
+            this.bgmDuration = buf.duration;
             this.musicGain = this.ctx.createGain();
-            this.musicGain.gain.value = 0.0001;
+            this.musicGain.gain.value = 1.35;
             this.musicGain.connect(this.master);
-
-            const src = this.ctx.createBufferSource();
-            src.buffer = buf;
-            src.loop = true;
-            src.connect(this.musicGain);
-            src.start(0);
-            this.musicSource = src;
-            this.musicStarted = true;
             this.musicLoading = false;
-            // 淡入进入，避免突然出声
-            this.musicGain.gain.setTargetAtTime(0.55, this.ctx.currentTime, 0.9);
+            // 根据当前倒数剩余秒数计算切入位置，保证 drop 点精确落在零点
+            this._startVoiceAt(this.getDesiredBgmOffset(this.currentDiff), 0.35);
           }, () => {
             this.musicLoading = false;
           });
@@ -1536,164 +1495,76 @@
         });
     }
 
-    updateAmbient(dt, mood, phase, diff) {
-      if (!this.unlocked || !this.ctx || this.ctx.state !== 'running') return;
-      if (this.musicGain && this.musicStarted) {
-        // 让歌曲本身唱主角：平时舒缓，倒数 10 秒时轻轻压低让风铃清晰，零点温柔推起
-        let target = 0.55;
-        if (phase === PHASE.COUNTDOWN) target = 0.36;
-        else if (phase === PHASE.CLIMAX) target = 0.68;
-        else if (phase === PHASE.DAWN) target = 0.58;
-        this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 1.2);
+    // diff：距零点的剩余秒数。让 diff=0 对应 bgmDropOffset（59.11s 爆发点）
+    getDesiredBgmOffset(diff) {
+      if (diff <= 0) return this.bgmDropOffset;
+      const lead = Math.min(10, Math.max(0.08, diff));
+      return this.bgmDropOffset - lead;
+    }
+
+    _startVoiceAt(offset, fadeInSec = 0.25) {
+      if (!this.ctx || !this.bgmBuffer || !this.musicGain) return;
+      const now = this.ctx.currentTime;
+      const dur = this.bgmDuration || this.bgmBuffer.duration;
+      const safeOffset = ((offset % dur) + dur) % dur;
+
+      // 交叉淡出旧声部，避免跳帧或咔哒声
+      if (this.musicSource) {
+        const old = this.musicSource;
+        try {
+          old.gain.gain.cancelScheduledValues(now);
+          old.gain.gain.setValueAtTime(Math.max(old.gain.gain.value, 0.001), now);
+          old.gain.gain.linearRampToValueAtTime(0.0001, now + 0.18);
+          old.src.stop(now + 0.2);
+        } catch (_) {}
       }
-    }
 
-    // 柔和毛毡钢琴 / 八音盒暖音：纯 sine 基音 + 极淡二次泛音，慢起音、长衰减
-    playMusicBoxNote(freq, vol = 0.034) {
-      if (!this.ctx || !this.unlocked || this.muted) return;
-      const now = this.ctx.currentTime;
-      const v = Math.min(vol, 0.055);
-      const gain = this.ctx.createGain();
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(1100, now);
-      filter.frequency.exponentialRampToValueAtTime(520, now + 3.0);
-
-      const osc = this.ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      const over = this.ctx.createOscillator();
-      over.type = 'sine';
-      over.frequency.value = freq * 2;
-      const og = this.ctx.createGain();
-      og.gain.value = 0.14;
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(v, now + 0.16);
-      gain.gain.exponentialRampToValueAtTime(v * 0.35, now + 1.4);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
-
-      osc.connect(filter);
-      over.connect(og);
-      og.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.master);
-      gain.connect(this.delayNode);
-      osc.start(now);
-      over.start(now);
-      osc.stop(now + 4.6);
-      over.stop(now + 4.6);
-    }
-
-    playLaunch() {
-      if (!this.ctx || !this.unlocked || this.muted) return;
-      const nowMs = performance.now();
-      if (nowMs - this.lastLaunchAt < 120) return;
-      this.lastLaunchAt = nowMs;
-      const now = this.ctx.currentTime;
-      // 极轻的远处上升气流感，去掉尖锐哨音
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(160, now);
-      osc.frequency.exponentialRampToValueAtTime(240, now + 0.8);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.006, now + 0.25);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
-      osc.connect(gain);
-      gain.connect(this.master);
-      osc.start(now);
-      osc.stop(now + 1.0);
-    }
-
-    playBurst(strength = 1.0) {
-      if (!this.ctx || !this.unlocked || this.muted) return;
-      const nowMs = performance.now();
-      if (nowMs - this.lastBurstAt < 150) return; // 齐放时融成远处的低鸣，不密集炸耳
-      this.lastBurstAt = nowMs;
-      const now = this.ctx.currentTime;
-      const vol = clamp(0.075 * strength, 0.02, 0.11);
-
-      // 远处沉闷而柔软的低频余响（慢起音，无冲击感）
-      const osc = this.ctx.createOscillator();
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.bgmBuffer;
+      src.loop = true;
       const g = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(86, now);
-      osc.frequency.exponentialRampToValueAtTime(40, now + 0.65);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 0.06);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
-      osc.connect(g);
-      g.connect(this.master);
-      osc.start(now);
-      osc.stop(now + 0.9);
+      g.gain.linearRampToValueAtTime(1.0, now + Math.max(0.05, fadeInSec));
+      src.connect(g);
+      g.connect(this.musicGain);
+      src.start(now, safeOffset);
+      this.musicSource = { src, gain: g };
+      this.songStartCtxTime = now;
+      this.songStartOffset = safeOffset;
+      this.musicStarted = true;
+    }
 
-      // 低通压暗的空气余韵
-      if (this.noiseBuffer) {
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(320, now);
-        filter.frequency.exponentialRampToValueAtTime(140, now + 1.1);
-        const ng = this.ctx.createGain();
-        ng.gain.setValueAtTime(0.0001, now);
-        ng.gain.linearRampToValueAtTime(vol * 0.35, now + 0.08);
-        ng.gain.exponentialRampToValueAtTime(0.0001, now + 1.3);
-        src.connect(filter);
-        filter.connect(ng);
-        ng.connect(this.master);
-        ng.connect(this.delayNode);
-        src.start(now);
-        src.stop(now + 1.35);
+    syncMusicToCountdown(diffSeconds) {
+      this.currentDiff = diffSeconds;
+      if (this.ctx && this.bgmBuffer) {
+        if (this.musicGain) {
+          this.musicGain.gain.setTargetAtTime(1.35, this.ctx.currentTime, 0.3);
+        }
+        this._startVoiceAt(this.getDesiredBgmOffset(diffSeconds), 0.3);
       }
     }
 
-    // 平缓的倒数风铃：贴合歌曲 B 大调，F#4 托底，最后 3 秒 G#4 -> A#4 -> B4 温柔上行
-    playCountdownBell(digit) {
-      if (!this.ctx || !this.unlocked || this.muted) return;
-      const now = this.ctx.currentTime;
-      const freq = digit === 1 ? 493.88 : digit === 2 ? 466.16 : digit === 3 ? 415.30 : 369.99;
-      const bell = this.ctx.createOscillator();
-      const bellG = this.ctx.createGain();
-      bell.type = 'sine';
-      bell.frequency.value = freq;
-      bellG.gain.setValueAtTime(0.0001, now);
-      bellG.gain.linearRampToValueAtTime(0.14, now + 0.05);
-      bellG.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
-      bell.connect(bellG);
-      bellG.connect(this.master);
-      bellG.connect(this.delayNode);
-      bell.start(now);
-      bell.stop(now + 2.7);
+    updateAmbient(dt, mood, phase, diff) {
+      this.currentDiff = diff;
+      if (!this.unlocked || !this.ctx || this.ctx.state !== 'running') return;
+      if (this.musicGain && this.musicStarted && this.bgmBuffer) {
+        // 倒数阶段锁相：切后台、音频延迟解锁导致的微小错位自动修正，确保高潮踩在 0 点
+        if (phase === PHASE.COUNTDOWN) {
+          const now = this.ctx.currentTime;
+          if (diff > 0.05 && now - this.lastSyncAt > 1.0) {
+            const actualPos = this.songStartOffset + (now - this.songStartCtxTime);
+            const expectedPos = this.bgmDropOffset - diff;
+            if (this.songStartOffset < this.bgmDropOffset && Math.abs(actualPos - expectedPos) > 0.2) {
+              this.lastSyncAt = now;
+              this._startVoiceAt(this.getDesiredBgmOffset(diff), 0.2);
+            }
+          }
+        }
+      }
     }
 
-    // 零点绽放：Badd9 温暖和弦与歌曲同调，像晨光一样慢慢铺开
-    playMidnightChord() {
-      if (!this.ctx || !this.unlocked || this.muted) return;
-      const now = this.ctx.currentTime;
-      const freqs = [123.47, 246.94, 369.99, 493.88, 554.37, 622.25];
-      freqs.forEach((f, idx) => {
-        const osc = this.ctx.createOscillator();
-        const filter = this.ctx.createBiquadFilter();
-        const g = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = f;
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1400, now);
-        filter.frequency.exponentialRampToValueAtTime(600, now + 5.5);
-        const startT = now + idx * 0.12;
-        g.gain.setValueAtTime(0.0001, startT);
-        g.gain.linearRampToValueAtTime(idx < 2 ? 0.085 : 0.055, startT + 0.45);
-        g.gain.exponentialRampToValueAtTime(0.0001, startT + 6.5);
-        osc.connect(filter);
-        filter.connect(g);
-        g.connect(this.master);
-        g.connect(this.delayNode);
-        osc.start(startT);
-        osc.stop(startT + 6.8);
-      });
-    }
+    // 倒数钟声与零点合成和弦已移除：完全交由歌曲自身的「静默留白 → 重拍爆发」推动情绪
+
   }
 
   // Pre-cached horizon haze & moon halo sprites (avoid expensive full-screen radial gradients every frame)
@@ -2289,9 +2160,6 @@
       isMini: !!opts.isMini
     });
 
-    if (!opts.silent) {
-      audio.playLaunch();
-    }
   }
 
   function addSmokePuff(x, y, colorKey, radius) {
@@ -2347,7 +2215,6 @@
       addSmokePuff(s.x, s.y, theme.sprite, 74 * power);
       illuminateClouds(s.x, s.y, theme.sprite, 0.50);
       shakeMag = Math.max(shakeMag, 2.2 * power);
-      audio.playBurst(power * 0.9);
       // 四芒星十字星芒 + 极淡宽屏水平拉丝眩光
       starbursts.push({
         x: s.x, y: s.y,
@@ -2359,8 +2226,6 @@
       if (power >= 1.0) {
         anamorphicFlare = { alpha: 0.34, x: s.x, y: s.y, color: theme.stops[1] };
       }
-    } else {
-      audio.playBurst(0.38);
     }
 
     // Core burst flash particle
@@ -2782,7 +2647,6 @@
     flashAlpha = 0.78;
     shakeMag = 6.5;
     anamorphicFlare = { alpha: 0.72, x: W * 0.5, y: horizonY * 0.36, color: [255, 232, 186] };
-    audio.playMidnightChord();
     lastClimaxBurstTime = -1;
     drone.active = false;
     drone.currentKey = '';
@@ -2883,7 +2747,6 @@
         finalNum.textContent = String(digit);
         finalNum.classList.add('pop');
 
-        audio.playCountdownBell(digit);
         spawnPulseRing(W * 0.5, horizonY * 0.42, Math.min(W, H) * 0.42, digit <= 3 ? 'rgba(255,217,138,0.85)' : 'rgba(255,232,186,0.52)');
         spawnRipple(W * 0.5, 130, 0.72);
         shakeMag = Math.max(shakeMag, digit <= 3 ? 2.4 : 1.0);
@@ -4007,8 +3870,6 @@
     closeLetter();
     wishInput.value = '';
     spawnLantern(text, W * rand(0.32, 0.68));
-    audio.playMusicBoxNote(523.25, 0.09);
-    setTimeout(() => audio.playMusicBoxNote(659.25, 0.08), 180);
     showToast('心愿灯已携光升入星河');
   }
 
@@ -4026,6 +3887,7 @@
     drone.currentKey = '';
     trailCtx.clearRect(0, 0, W, horizonY);
     lifecycle.jumpToDiff(10.0);
+    audio.syncMusicToCountdown(10.0);
     showToast('已开启最后 10 秒跨年倒计时');
   }
 
